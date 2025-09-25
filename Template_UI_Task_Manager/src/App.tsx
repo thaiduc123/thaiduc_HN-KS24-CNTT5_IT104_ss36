@@ -1,26 +1,26 @@
-import FilterControls from './components/FilterControls';
-import TaskForm from './components/TaskForm';
-import TaskItem from './components/TaskItem';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import FilterControls from "./components/FilterControls";
+import TaskForm from "./components/TaskForm";
+import TaskItem from "./components/TaskItem";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 interface Task {
   id: string;
   taskName: string;
   completed: boolean;
-  priority: 'low' | 'medium' | 'high';
+  priority: "low" | "medium" | "high";
 }
 
 const App = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({
-    status: 'all',
-    priority: 'all',
-    search: '',
+    status: "all",
+    priority: "all",
+    search: "",
   });
 
-  const API_URL = 'http://localhost:8080/tasks';
+  const API = "http://localhost:8080/tasks";
 
   useEffect(() => {
     fetchTasks();
@@ -29,16 +29,19 @@ const App = () => {
   const fetchTasks = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(API_URL);
+      const res = await axios.get(API);
       setTasks(res.data);
     } catch (error) {
-      console.error('Lỗi khi fetch tasks:', error);
+      console.error("Lỗi khi fetch tasks:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAdd = async (title: string, priority: 'low' | 'medium' | 'high') => {
+  const handleAdd = async (
+    title: string,
+    priority: "low" | "medium" | "high"
+  ) => {
     const newTask = {
       id: Date.now().toString(),
       taskName: title,
@@ -47,10 +50,10 @@ const App = () => {
     };
     setLoading(true);
     try {
-      await axios.post(API_URL, newTask);
+      await axios.post(API, newTask);
       fetchTasks();
     } catch (error) {
-      console.error('Lỗi khi thêm task:', error);
+      console.error("Lỗi khi thêm task:", error);
     } finally {
       setLoading(false);
     }
@@ -61,10 +64,10 @@ const App = () => {
     if (!task) return;
     setLoading(true);
     try {
-      await axios.patch(`${API_URL}/${id}`, { completed: !task.completed });
+      await axios.patch(`${API}/${id}`, { completed: !task.completed });
       fetchTasks();
     } catch (error) {
-      console.error('Lỗi khi toggle:', error);
+      console.error("Lỗi khi toggle:", error);
     } finally {
       setLoading(false);
     }
@@ -73,10 +76,10 @@ const App = () => {
   const handleDelete = async (id: string) => {
     setLoading(true);
     try {
-      await axios.delete(`${API_URL}/${id}`);
+      await axios.delete(`${API}/${id}`);
       fetchTasks();
     } catch (error) {
-      console.error('Lỗi khi xóa:', error);
+      console.error("Lỗi khi xóa:", error);
     } finally {
       setLoading(false);
     }
@@ -84,12 +87,12 @@ const App = () => {
 
   const filteredTasks = tasks.filter((t) => {
     const matchStatus =
-      filters.status === 'all' ||
-      (filters.status === 'completed' && t.completed) ||
-      (filters.status === 'active' && !t.completed);
+      filters.status === "all" ||
+      (filters.status === "completed" && t.completed) ||
+      (filters.status === "active" && !t.completed);
 
     const matchPriority =
-      filters.priority === 'all' || t.priority === filters.priority;
+      filters.priority === "all" || t.priority === filters.priority;
 
     const matchSearch = t.taskName
       .toLowerCase()
@@ -128,7 +131,9 @@ const App = () => {
               />
             ))
           ) : (
-            <p className="text-center text-gray-500 mt-4">Không có công việc nào</p>
+            <p className="text-center text-gray-500 mt-4">
+              Không có công việc nào
+            </p>
           )}
         </div>
       )}
